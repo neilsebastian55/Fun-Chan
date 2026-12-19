@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 
 import db
 import personality as p
+import website_sync
 
 # ---------- config (from .env) ----------
 load_dotenv()
@@ -60,6 +61,7 @@ async def setup_hook():
     await bot.tree.sync(guild=GUILD)
     reminder_loop.start()
     birthday_loop.start()
+    website_loop.start()
 
 
 @bot.event
@@ -104,7 +106,9 @@ async def leaderboard_embed(guild, live=False):
 
 
 async def update_standings():
-    """Keep one pinned leaderboard message in the standings channel up to date."""
+    """Keep one pinned leaderboard message in the standings channel up to date,
+    and send the same standings to the website."""
+    await website_sync.push(bot, GUILD_ID)
     if not STANDINGS_CHANNEL_ID:
         return
     channel = bot.get_channel(STANDINGS_CHANNEL_ID)
@@ -460,6 +464,19 @@ async def birthday_loop():
 
 @birthday_loop.before_loop
 async def before_birthdays():
+    await bot.wait_until_ready()
+
+
+# ---------- website leaderboard ----------
+
+@tasks.loop(minutes=15)
+async def website_loop():
+    """Catches name and avatar changes between point updates."""
+    await website_sync.push(bot, GUILD_ID)
+
+
+@website_loop.before_loop
+async def before_website():
     await bot.wait_until_ready()
 
 
