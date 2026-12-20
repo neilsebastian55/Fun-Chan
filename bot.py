@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 
 import db
 import personality as p
+import santa
 import website_sync
 
 # ---------- config (from .env) ----------
@@ -56,6 +57,7 @@ async def setup_hook():
     bot.tree.add_command(points_group)
     bot.tree.add_command(deadline_group)
     bot.tree.add_command(birthday_group)
+    santa.setup(bot)  # Secret Santa: /santa commands + buttons
     # Syncing to one server makes new/changed commands show up instantly.
     bot.tree.copy_global_to(guild=GUILD)
     await bot.tree.sync(guild=GUILD)
